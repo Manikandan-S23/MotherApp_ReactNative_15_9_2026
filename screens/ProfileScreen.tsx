@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   View,
   Text,
@@ -7,17 +7,13 @@ import {
   TouchableOpacity,
   SafeAreaView,
   Alert,
-  TextInput
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useCameraPermissions } from "expo-camera";
 import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
 import type { CompositeScreenProps } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAuth } from "../context/AuthContext";
 import { MainTabParamList, RootStackParamList } from "../types";
-import FaceCapture from "../components/FaceCapture";
-import { showError, showSuccess } from "../utils/toast";
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, "Profile">,
@@ -39,111 +35,7 @@ interface SettingsRow {
 }
 
 export default function ProfileScreen({ navigation }: Props) {
-  const { user, logout, enrollFaceForLogin, disableFaceLogin, updateProfile } =
-    useAuth();
-  const [showFaceCamera, setShowFaceCamera] = useState<boolean>(false);
-  const [faceBusy, setFaceBusy] = useState<boolean>(false);
-  const [permission, requestPermission] = useCameraPermissions();
-
-  const [editing, setEditing] = useState<boolean>(false);
-  const [editName, setEditName] = useState<string>("");
-  const [editMobile, setEditMobile] = useState<string>("");
-  const [saving, setSaving] = useState<boolean>(false);
-
-  const startEditing = (): void => {
-    setEditName(user?.name || "");
-    setEditMobile(user?.mobile || "");
-    setEditing(true);
-  };
-
-  const handleSaveProfile = async (): Promise<void> => {
-    if (!editName.trim()) {
-      showError("Name required", "Please enter your name.");
-      return;
-    }
-    if (!/^\+?\d{10,15}$/.test(editMobile.replace(/[\s-]/g, ""))) {
-      showError(
-        "Invalid mobile number",
-        "Enter a valid mobile number (10-15 digits)."
-      );
-      return;
-    }
-    try {
-      setSaving(true);
-      await updateProfile(editName.trim(), editMobile);
-      setEditing(false);
-      showSuccess("Profile updated", "Your details have been saved.");
-    } catch (e) {
-      const message = e instanceof Error ? e.message : "Something went wrong";
-      showError("Couldn't update profile", message);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleSetUpFacePress = async (): Promise<void> => {
-    if (!permission?.granted) {
-      const result = await requestPermission();
-      if (!result.granted) {
-        // Alert.alert(
-        //   "Camera permission needed",
-        //   "Setting up face login needs camera access."
-        // );
-        showError(
-          "Camera permission needed",
-          "Setting up face login needs camera access."
-        );
-        return;
-      }
-    }
-    setShowFaceCamera(true);
-  };
-
-  const handleFaceCaptured = async (base64: string): Promise<void> => {
-    try {
-      setFaceBusy(true);
-      await enrollFaceForLogin(base64);
-      setShowFaceCamera(false);
-      // Alert.alert(
-      //   "Face Login Enabled",
-      //   "You can now log in with your face from the login screen."
-      // );
-      showSuccess(
-        "Face Login Enabled",
-        "You can now log in with just your face."
-      );
-    } catch (e) {
-      const message = e instanceof Error ? e.message : "Something went wrong";
-      // Alert.alert("Couldn't Set Up Face Login", message);
-      showError("Couldn't Set Up Face Login", message);
-    } finally {
-      setFaceBusy(false);
-    }
-  };
-
-  const confirmDisableFaceLogin = (): void => {
-    Alert.alert(
-      "Turn Off Face Login",
-      "You'll need your password to log in next time.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Turn Off",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await disableFaceLogin();
-            } catch (e) {
-              const message =
-                e instanceof Error ? e.message : "Something went wrong";
-              // Alert.alert("Couldn't Turn Off Face Login", message);
-              showError("Couldn't Turn Off Face Login", message);
-            }
-          },
-        },
-      ]
-    );
-  };
+  const { user, logout } = useAuth();
 
   const confirmLogout = (): void => {
     Alert.alert("Log Out", "Are you sure you want to log out?", [
@@ -176,8 +68,7 @@ export default function ProfileScreen({ navigation }: Props) {
   ];
 
   return (
-    // <SafeAreaView style={styles.safeArea}>
-    <SafeAreaView style={[styles.safeArea, { paddingTop: 30 }]}>
+    <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.header}>My Profile</Text>
 
@@ -189,137 +80,12 @@ export default function ProfileScreen({ navigation }: Props) {
           <Text style={styles.email}>{user?.email || "—"}</Text>
         </View>
 
-        {/* <Text style={styles.sectionLabel}>USER DETAILS</Text>
+        <Text style={styles.sectionLabel}>USER DETAILS</Text>
         <View style={styles.sectionBox}>
           <DetailRow label="Name" value={user?.name || "—"} />
           <DetailRow label="Email" value={user?.email || "—"} />
           <DetailRow label="Mobile" value={user?.mobile || "Not added"} />
-        </View> */}
-
-        <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionLabel}>USER DETAILS</Text>
-          {!editing && (
-            <TouchableOpacity
-              onPress={startEditing}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Text style={styles.editLink}>Edit</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-        <View style={styles.sectionBox}>
-          {editing ? (
-            <View style={styles.editPad}>
-              <Text style={styles.editLabel}>Name</Text>
-              <TextInput
-                style={styles.editInput}
-                value={editName}
-                onChangeText={setEditName}
-                placeholder="Full name"
-                placeholderTextColor="#94A3B8"
-              />
-              <Text style={styles.editLabel}>Email (cannot be changed)</Text>
-              <TextInput
-                style={[styles.editInput, styles.editInputDisabled]}
-                value={user?.email || ""}
-                editable={false}
-              />
-              <Text style={styles.editLabel}>Mobile</Text>
-              <TextInput
-                style={styles.editInput}
-                value={editMobile}
-                onChangeText={setEditMobile}
-                keyboardType="phone-pad"
-                maxLength={16}
-                placeholder="9876543210"
-                placeholderTextColor="#94A3B8"
-              />
-              <View style={styles.editButtonRow}>
-                <TouchableOpacity
-                  style={styles.cancelBtn}
-                  onPress={() => setEditing(false)}
-                  disabled={saving}
-                >
-                  <Text style={styles.cancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.saveBtn, saving && { opacity: 0.6 }]}
-                  onPress={handleSaveProfile}
-                  disabled={saving}
-                >
-                  <Text style={styles.saveBtnText}>
-                    {saving ? "Saving..." : "Save"}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          ) : (
-            <>
-              <DetailRow label="Name" value={user?.name || "—"} />
-              <DetailRow label="Email" value={user?.email || "—"} />
-              <DetailRow
-                label="Mobile"
-                value={user?.mobile || "Not added"}
-                isLast
-              />
-            </>
-          )}
-        </View>
-
-        <Text style={styles.sectionLabel}>FACE LOGIN</Text>
-        <View style={styles.sectionBox}>
-          {showFaceCamera ? (
-            <View style={styles.faceCameraPad}>
-              <FaceCapture
-                helperText="Center your face in the frame, then capture."
-                busy={faceBusy}
-                onCapture={handleFaceCaptured}
-                onCancel={() => setShowFaceCamera(false)}
-              />
-            </View>
-          ) : user?.faceEnrolled ? (
-            <>
-              <View style={[styles.detailRow]}>
-                <Text style={styles.detailLabel}>Status</Text>
-                <Text style={[styles.detailValue, { color: "#16A34A" }]}>
-                  Enabled
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={[styles.settingsRow, styles.noBorder]}
-                activeOpacity={0.7}
-                onPress={handleSetUpFacePress}
-              >
-                <Ionicons name="refresh-outline" size={19} color="#334155" />
-                <Text style={styles.settingsLabel}>Re-enroll Face</Text>
-                <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.settingsRow, styles.noBorder]}
-                activeOpacity={0.7}
-                onPress={confirmDisableFaceLogin}
-              >
-                <Ionicons
-                  name="close-circle-outline"
-                  size={19}
-                  color="#EF4444"
-                />
-                <Text style={[styles.settingsLabel, { color: "#EF4444" }]}>
-                  Turn Off Face Login
-                </Text>
-              </TouchableOpacity>
-            </>
-          ) : (
-            <TouchableOpacity
-              style={[styles.settingsRow, styles.noBorder]}
-              activeOpacity={0.7}
-              onPress={handleSetUpFacePress}
-            >
-              <Ionicons name="scan-outline" size={19} color="#334155" />
-              <Text style={styles.settingsLabel}>Set Up Face Login</Text>
-              <Ionicons name="chevron-forward" size={18} color="#CBD5E1" />
-            </TouchableOpacity>
-          )}
+        
         </View>
 
         <Text style={styles.sectionLabel}>SETTINGS</Text>
@@ -372,7 +138,7 @@ function DetailRow({
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#F4F6FA" },
+  safeArea: { flex: 1, backgroundColor: "#F4F6FA",paddingTop: 45 },
   container: { padding: 20, paddingTop: 15, paddingBottom: 32 },
   header: {
     fontSize: 22,
@@ -453,42 +219,4 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   logoutText: { color: "#EF4444", fontWeight: "700", fontSize: 14 },
-  faceCameraPad: { paddingVertical: 16 },
-
-
-    sectionHeaderRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  editLink: { color: "#2563EB", fontSize: 13, fontWeight: "700", marginBottom: 4 },
-  editPad: { paddingVertical: 14 },
-  editLabel: { color: "#64748B", fontSize: 12, fontWeight: "600", marginBottom: 6, marginTop: 6 },
-  editInput: {
-    borderWidth: 1.2,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    fontSize: 14,
-    color: "#0F172A",
-    backgroundColor: "#F8FAFC",
-  },
-  editInputDisabled: { color: "#94A3B8", backgroundColor: "#F1F5F9" },
-  editButtonRow: { flexDirection: "row", justifyContent: "flex-end", gap: 12, marginTop: 16 },
-  cancelBtn: {
-    borderWidth: 1.5,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-  },
-  cancelBtnText: { color: "#64748B", fontWeight: "600", fontSize: 14 },
-  saveBtn: {
-    backgroundColor: "#2563EB",
-    borderRadius: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 22,
-  },
-  saveBtnText: { color: "#FFFFFF", fontWeight: "700", fontSize: 14 },
 });

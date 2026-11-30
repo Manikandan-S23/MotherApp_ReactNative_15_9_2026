@@ -5,12 +5,11 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  // Alert,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from "react-native";
-import { showError, showSuccess } from "../utils/toast";
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAuth } from "../context/AuthContext";
@@ -23,76 +22,38 @@ const PLACEHOLDER_COLOR = "#94A3B8";
 export default function RegisterScreen({ navigation }: Props) {
   const { register } = useAuth();
   const [name, setName] = useState<string>("");
-  const [mobile, setMobile] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  // const handleRegister = async (): Promise<void> => {
-  //   if (!name || !email || !password) {
-  //     Alert.alert("Missing Information", "Please fill in all the fields");
-  //     return;
-  //   }
-  //   try {
-  //     setLoading(true);
-  //     const cleanEmail = email.trim().toLowerCase();
-  //     await register(name.trim(), cleanEmail, password);
-  //     Alert.alert("Success", "Registration successful! Please login.", [
-  //       {
-  //         text: "OK",
-  //         onPress: () =>
-  //           navigation.navigate("Login", {
-  //             prefillEmail: cleanEmail,
-  //             prefillPassword: password,
-  //           }),
-  //       },
-  //     ]);
-  //   } catch (e) {
-  //     const message = e instanceof Error ? e.message : "Something went wrong";
-  //     Alert.alert("Register Failed", message);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
 
   const handleRegister = async (): Promise<void> => {
-    // if (!name || !email || !password) {
-    //   Alert.alert("Missing Information", "Please fill in all the fields");
-    //   return;
-    // }
-    if (!name || !email || !mobile || !password) {
-      showError("Missing Information", "Please fill in all the fields");
+    if (!name || !email || !password) {
+      Alert.alert("Missing Information", "Please fill in all the fields");
       return;
     }
-    if (!/^\+?\d{10,15}$/.test(mobile.replace(/[\s-]/g, ""))) {
-      showError(
-        "Invalid mobile number",
-        "Enter a valid mobile number (10-15 digits)."
-      );
-      return;
-    }
-
     try {
       setLoading(true);
-
       const cleanEmail = email.trim().toLowerCase();
-
-      // await register(name.trim(), cleanEmail, password);
-      await register(name.trim(), cleanEmail, password, mobile);
-      showSuccess("Account created", "Please log in.");
-
-      navigation.replace("Login", {
-        prefillEmail: cleanEmail,
-        prefillPassword: password,
-      });
+      await register(name.trim(), cleanEmail, password);
+      Alert.alert("Success", "Registration successful! Please login.", [
+        {
+          text: "OK",
+          onPress: () =>
+            navigation.navigate("Login", {
+              prefillEmail: cleanEmail,
+              prefillPassword: password,
+            }),
+        },
+      ]);
     } catch (e) {
       const message = e instanceof Error ? e.message : "Something went wrong";
-
-      showError("Register Failed", message);
+      Alert.alert("Register Failed", message);
     } finally {
       setLoading(false);
     }
   };
+
   return (
     <KeyboardAvoidingView
       style={styles.flex}
@@ -107,9 +68,7 @@ export default function RegisterScreen({ navigation }: Props) {
             <Ionicons name="person-add-outline" size={30} color="#FFFFFF" />
           </View>
           <Text style={styles.brandTitle}>Create Account</Text>
-          <Text style={styles.brandSubtitle}>
-            Join and start managing your devices
-          </Text>
+          <Text style={styles.brandSubtitle}>Join and start managing your devices</Text>
         </View>
 
         <View style={styles.card}>
@@ -126,7 +85,7 @@ export default function RegisterScreen({ navigation }: Props) {
             />
             <TextInput
               style={styles.input}
-              placeholder="Full Name"
+              placeholder="user name"
               placeholderTextColor={PLACEHOLDER_COLOR}
               value={name}
               onChangeText={setName}
@@ -150,25 +109,6 @@ export default function RegisterScreen({ navigation }: Props) {
               keyboardType="email-address"
               value={email}
               onChangeText={setEmail}
-            />
-          </View>
-
-          <Text style={styles.fieldLabel}>Mobile Number</Text>
-          <View style={styles.inputWrap}>
-            <Ionicons
-              name="call-outline"
-              size={20}
-              color="#64748B"
-              style={styles.inputIcon}
-            />
-            <TextInput
-              style={styles.input}
-              placeholder="9876543210"
-              placeholderTextColor={PLACEHOLDER_COLOR}
-              keyboardType="phone-pad"
-              maxLength={16}
-              value={mobile}
-              onChangeText={setMobile}
             />
           </View>
 

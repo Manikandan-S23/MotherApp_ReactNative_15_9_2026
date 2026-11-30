@@ -29,10 +29,6 @@ type Props = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, "Scanner">,
   NativeStackScreenProps<RootStackParamList>
 >;
-declare module '*.png' {
-  const value: string;
-  export default value;
-}
 
 interface ParsedDeviceJson {
   id?: string;
@@ -118,7 +114,6 @@ export default function ScannerScreen({ navigation }: Props) {
     const upper = id.toUpperCase();
     if (upper.includes("LED")) return "LED";
     if (upper.includes("FAN")) return "FAN";
-    if (upper.includes("LOCK") || upper.includes("FACE")) return "FACE_LOCK";
     return "UNKNOWN";
   };
 
@@ -242,7 +237,7 @@ export default function ScannerScreen({ navigation }: Props) {
   };
 
   return (
-   <SafeAreaView style={[styles.safeArea, { paddingTop: 30 }]}>
+    <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -299,6 +294,27 @@ export default function ScannerScreen({ navigation }: Props) {
             </Text>
           </TouchableOpacity>
 
+          <Text style={styles.demoLabel}>Try a demo app</Text>
+          <Text style={styles.demoSubtitle}>
+            No hardware yet? Tap a sample QR below to preview the flow.
+          </Text>
+          <View style={styles.demoRow}>
+            {DEMO_DEVICES.map((demo) => (
+              <TouchableOpacity
+                key={demo.label}
+                style={styles.demoCard}
+                activeOpacity={0.85}
+                onPress={() => handleDemoScan(demo.payload)}
+                disabled={isSubmitting}
+              >
+                <Image source={demo.image} style={styles.demoImage} resizeMode="contain" />
+                <Text style={styles.demoCardLabel} numberOfLines={1}>
+                  {demo.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
           <View style={styles.dividerRow}>
             <View style={styles.dividerLine} />
             <Text style={styles.dividerText}>or enter manually</Text>
@@ -347,7 +363,7 @@ export default function ScannerScreen({ navigation }: Props) {
 const ACCENT = "#2563EB";
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: "#FFFFFF" },
+  safeArea: { flex: 1, backgroundColor: "#FFFFFF" ,paddingTop: 50},
   flex: { flex: 1 },
   scrollContent: { padding: 20, paddingTop: 15, paddingBottom: 32 },
   demoLabel: { fontSize: 14, fontWeight: "700", color: "#0F172A", marginBottom: 2 },

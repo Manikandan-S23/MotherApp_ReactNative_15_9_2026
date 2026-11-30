@@ -18,7 +18,6 @@ import NotificationsScreen from "./screens/NotificationsScreen";
 import AppPermissionsScreen from "./screens/AppPermissionsScreen";
 import HelpSupportScreen from "./screens/HelpSupportScreen";
 import FAQScreen from "./screens/FAQScreen";
-import Toast from "react-native-toast-message";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -80,7 +79,6 @@ export default function App() {
       <NavigationContainer>
         <RootNavigator />
       </NavigationContainer>
-       <Toast />
     </AuthProvider>
   );
 }

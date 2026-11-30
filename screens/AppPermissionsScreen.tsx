@@ -62,7 +62,7 @@ export default function AppPermissionsScreen({ navigation }: Props) {
   };
 
   return (
-   <SafeAreaView style={[styles.safeArea, { paddingTop: 30 }]}>
+    <SafeAreaView style={styles.safeArea}>
       <ScreenHeader
         title="App Permissions"
         subtitle="Manage permissions for your connected apps"

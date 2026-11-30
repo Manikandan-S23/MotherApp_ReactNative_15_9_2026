@@ -17,14 +17,9 @@ export interface Device {
 export interface User {
   name: string;
   email: string;
-  // Passwords now live only as hashes on the backend and are never sent to
-  // the client, so this stays optional purely for backward compatibility.
-  password?: string;
+  password: string;
   mobile?: string;
   accountId?: string;
-  // Whether this account has a face enrolled for face login (see
-  // /api/auth/face-enroll and /api/auth/face-login on the backend).
-  faceEnrolled?: boolean;
 }
 
 // Parameters carried by each stack screen. Kept here so every screen and

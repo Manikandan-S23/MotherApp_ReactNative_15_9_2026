@@ -49,7 +49,7 @@ export default function DashboardScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={[styles.safeArea, { paddingTop: 30 }]}>
+    <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <View style={styles.header}>
           <View>
@@ -57,9 +57,6 @@ export default function DashboardScreen({ navigation }: Props) {
               Hello, {user?.name?.split(" ")[0] || "there"} 👋
             </Text>
             <Text style={styles.subtitle}>Manage and control your apps</Text>
-            {!!user?.mobile && (
-              <Text style={styles.subtitle}>📞 {user.mobile}</Text>
-            )}
           </View>
         </View>
 
@@ -78,11 +75,10 @@ export default function DashboardScreen({ navigation }: Props) {
                   <Ionicons name="qr-code-outline" size={26} color="#2563EB" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.scanTitle}>
-                    Scan &amp; Get Your App Here
-                  </Text>
+                  <Text style={styles.scanTitle}>Scan &amp; Get Your App Here</Text>
                   <Text style={styles.scanSubtitle}>
-                    Scan the QR code to quickly add your app to your collection.
+                    Scan the QR code to quickly add your app to your
+                    collection.
                   </Text>
                   <View style={styles.scanButton}>
                     <Text style={styles.scanButtonText}>Scan QR</Text>
@@ -91,16 +87,15 @@ export default function DashboardScreen({ navigation }: Props) {
               </TouchableOpacity>
 
               <Text style={styles.sectionTitle}>My Apps</Text>
-              <Text style={styles.sectionSubtitle}>
-                Your connected projects
-              </Text>
+              <Text style={styles.sectionSubtitle}>Your connected projects</Text>
             </>
           }
           ListEmptyComponent={
             <View style={styles.emptyBox}>
               <Ionicons name="cube-outline" size={28} color="#94A3B8" />
               <Text style={styles.emptyText}>
-                No devices added yet. Tap “Scan QR Code” above to add a device.
+                No devices added yet. Tap “Scan QR Code” above to add a
+                device.
               </Text>
             </View>
           }
@@ -112,9 +107,7 @@ export default function DashboardScreen({ navigation }: Props) {
             >
               <View style={styles.deviceIconBox}>
                 <Ionicons
-                  name={
-                    DEVICE_ICONS[item.deviceType] ?? "hardware-chip-outline"
-                  }
+                  name={DEVICE_ICONS[item.deviceType] ?? "hardware-chip-outline"}
                   size={22}
                   color="#2563EB"
                 />
@@ -149,21 +142,16 @@ export default function DashboardScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#F4F6FA" },
-  container: {
-    flex: 1,
-    backgroundColor: "#F4F6FA",
-    paddingHorizontal: 20,
-    paddingTop: 15,
-  },
+  container: { flex: 1, backgroundColor: "#F4F6FA", paddingHorizontal: 20, paddingTop: 65 },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    marginBottom: 20,
+    marginBottom: 40,
   },
   hello: { color: "#0F172A", fontSize: 19, fontWeight: "700" },
   subtitle: { color: "#64748B", fontSize: 13, marginTop: 2 },
-
+ 
   scanBanner: {
     backgroundColor: "#2563EB",
     borderRadius: 20,
@@ -245,11 +233,6 @@ const styles = StyleSheet.create({
   },
   deviceName: { color: "#0F172A", fontSize: 15, fontWeight: "700" },
   deviceId: { color: "#94A3B8", fontSize: 12, marginTop: 2 },
-  statusRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 4,
-    gap: 4,
-  },
+  statusRow: { flexDirection: "row", alignItems: "center", marginTop: 4, gap: 4 },
   statusText: { fontSize: 12, fontWeight: "600" },
 });

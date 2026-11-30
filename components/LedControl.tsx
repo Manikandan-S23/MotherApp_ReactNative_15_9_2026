@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: "#1E293B",
     borderRadius: 20,
-    padding: 24,
+    padding: 50,
     alignItems: "center",
   },
   bulbCircle: {

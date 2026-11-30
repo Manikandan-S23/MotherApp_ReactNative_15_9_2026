@@ -12,148 +12,48 @@ import {
   Image,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useCameraPermissions } from "expo-camera";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAuth } from "../context/AuthContext";
 import { RootStackParamList } from "../types";
-import FaceCapture from "../components/FaceCapture";
-import { showError, showSuccess } from "../utils/toast";
+// import logo from "../assets/iconlogo.png";
+
+
 
 type Props = NativeStackScreenProps<RootStackParamList, "Login">;
 
 const PLACEHOLDER_COLOR = "#94A3B8";
 
 export default function LoginScreen({ navigation, route }: Props) {
-  const { login, loginWithFace } = useAuth();
+  const { login } = useAuth();
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const [showFaceCamera, setShowFaceCamera] = useState<boolean>(false);
-  const [faceBusy, setFaceBusy] = useState<boolean>(false);
-  const [permission, requestPermission] = useCameraPermissions();
 
   // Auto-fill credentials coming from Register / Forgot Password so the
   // person doesn't have to retype what they just entered.
   useEffect(() => {
     if (route.params?.prefillEmail) setEmail(route.params.prefillEmail);
-    if (route.params?.prefillPassword)
-      setPassword(route.params.prefillPassword);
+    if (route.params?.prefillPassword) setPassword(route.params.prefillPassword);
   }, [route.params]);
-
-  // const handleLogin = async (): Promise<void> => {
-  //   if (!email || !password) {
-  //     Alert.alert("Missing info", "Email and password are required.");
-  //     return;
-  //   }
-  //   try {
-  //     setLoading(true);
-  //     await login(email.trim().toLowerCase(), password);
-  //     // navigation handled automatically by RootNavigator (user state change)
-  //   } catch (e) {
-  //     const message = e instanceof Error ? e.message : "Something went wrong";
-  //     Alert.alert("Login Failed", message);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  // const handleLoginWithFacePress = async (): Promise<void> => {
-  //   if (!email.trim()) {
-  //     Alert.alert(
-  //       "Email required",
-  //       "Enter your account email above, then use face login."
-  //     );
-  //     return;
-  //   }
-  //   if (!permission?.granted) {
-  //     const result = await requestPermission();
-  //     if (!result.granted) {
-  //       Alert.alert(
-  //         "Camera permission needed",
-  //         "Face login needs camera access to work."
-  //       );
-  //       return;
-  //     }
-  //   }
-  //   setShowFaceCamera(true);
-  // };
-
-  //new
-
-  //   const handleLoginWithFacePress = async (): Promise<void> => {
-  //   if (!permission?.granted) {
-  //     const result = await requestPermission();
-  //     if (!result.granted) {
-  //       Alert.alert(
-  //         "Camera permission needed",
-  //         "Face login needs camera access to work."
-  //       );
-  //       return;
-  //     }
-  //   }
-  //   setShowFaceCamera(true);
-  // };
-
-  // const handleFaceCaptured = async (base64: string): Promise<void> => {
-  //   try {
-  //     setFaceBusy(true);
-  //     // await loginWithFace(email.trim().toLowerCase(), base64);
-  //     await loginWithFace(base64, email);
-  //     setShowFaceCamera(false);
-  //     // navigation handled automatically by RootNavigator (user state change)
-  //   } catch (e) {
-  //     const message = e instanceof Error ? e.message : "Something went wrong";
-  //     Alert.alert("Face Login Failed", message);
-  //   } finally {
-  //     setFaceBusy(false);
-  //   }
-  // };
 
   const handleLogin = async (): Promise<void> => {
     if (!email || !password) {
-      showError("Missing info", "Email and password are required.");
+      Alert.alert("Missing info", "Email and password are required.");
       return;
     }
     try {
       setLoading(true);
       await login(email.trim().toLowerCase(), password);
-      showSuccess("Welcome back", "Logged in successfully.");
+      // navigation handled automatically by RootNavigator (user state change)
     } catch (e) {
       const message = e instanceof Error ? e.message : "Something went wrong";
-      showError("Login Failed", message);
+      Alert.alert("Login Failed", message);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleLoginWithFacePress = async (): Promise<void> => {
-    if (!permission?.granted) {
-      const result = await requestPermission();
-      if (!result.granted) {
-        showError(
-          "Camera permission needed",
-          "Face login needs camera access to work."
-        );
-        return;
-      }
-    }
-    setShowFaceCamera(true);
-  };
-
-  const handleFaceCaptured = async (base64: string): Promise<void> => {
-    try {
-      setFaceBusy(true);
-      await loginWithFace(base64, email);
-      showSuccess("Welcome back", "Face recognized.");
-      setShowFaceCamera(false);
-    } catch (e) {
-      const message = e instanceof Error ? e.message : "Something went wrong";
-      showError("Face Login Failed", message);
-    } finally {
-      setFaceBusy(false);
-    }
-  };
   return (
     <KeyboardAvoidingView
       style={styles.flex}
@@ -246,26 +146,6 @@ export default function LoginScreen({ navigation, route }: Props) {
             </Text>
           </TouchableOpacity>
 
-          {showFaceCamera ? (
-            <View style={styles.faceCameraBlock}>
-              <FaceCapture
-                helperText="Look at the camera to log in."
-                busy={faceBusy}
-                onCapture={handleFaceCaptured}
-                onCancel={() => setShowFaceCamera(false)}
-              />
-            </View>
-          ) : (
-            <TouchableOpacity
-              style={styles.faceLoginButton}
-              onPress={handleLoginWithFacePress}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="scan-outline" size={18} color="#2563EB" />
-              <Text style={styles.faceLoginText}>Login with Face</Text>
-            </TouchableOpacity>
-          )}
-
           <View style={styles.dividerRow}>
             <View style={styles.dividerLine} />
             <Text style={styles.dividerText}>New here?</Text>
@@ -310,7 +190,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 14,
   },
-  logoImage: {
+   logoImage: {
     width: 42,
     height: 42,
   },
@@ -391,19 +271,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 16,
   },
-  faceLoginButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderWidth: 1.5,
-    borderColor: "#2563EB",
-    borderRadius: 12,
-    paddingVertical: 13,
-    marginTop: 12,
-  },
-  faceLoginText: { color: "#2563EB", fontWeight: "700", fontSize: 14 },
-  faceCameraBlock: { marginTop: 16 },
   dividerRow: {
     flexDirection: "row",
     alignItems: "center",

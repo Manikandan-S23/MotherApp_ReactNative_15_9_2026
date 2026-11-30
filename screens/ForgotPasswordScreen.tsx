@@ -14,152 +14,61 @@ import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useAuth } from "../context/AuthContext";
 import { RootStackParamList } from "../types";
-import { showError, showSuccess, showInfo } from "../utils/toast";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ForgotPassword">;
 
 const PLACEHOLDER_COLOR = "#94A3B8";
 
 export default function ForgotPasswordScreen({ navigation }: Props) {
-  const { requestPasswordReset, resetPassword } = useAuth();
+  const { resetPassword } = useAuth();
   const [step, setStep] = useState<1 | 2>(1);
   const [email, setEmail] = useState<string>("");
-  const [code, setCode] = useState<string>("");
   const [newPassword, setNewPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
 
-  // const handleContinue = async (): Promise<void> => {
-  //   if (!email.trim()) {
-  //     Alert.alert("Email required", "Please enter the email on your account.");
-  //     return;
-  //   }
-  //   try {
-  //     setLoading(true);
-  //     const { devCode } = await requestPasswordReset(email.trim().toLowerCase());
-  //     setStep(2);
-  //     // devCode is only ever present when the backend has no real
-  //     // email/SMS provider wired up yet (see backend/src/utils/mailer.js) -
-  //     // it lets you test the full flow locally without reading server logs.
-  //     // We both show it in an alert AND pre-fill the code field, purely as
-  //     // a dev convenience - remove this once a real provider sends the code.
-  //     if (devCode) {
-  //       setCode(devCode);
-  //       Alert.alert("Reset code (dev only)", `Your code is ${devCode}`);
-  //     } else {
-  //       Alert.alert("Check your email", "We sent a reset code to that address." );
-  //     }
-  //   } catch (e) {
-  //     const message = e instanceof Error ? e.message : "Something went wrong";
-  //     Alert.alert("Couldn't send code", message);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
- 
-  // const handleReset = async (): Promise<void> => {
-  //   if (!code.trim() || !newPassword || !confirmPassword) {
-  //     Alert.alert(
-  //       "Missing info",
-  //       "Please fill in the code and both password fields."
-  //     );
-  //     return;
-  //   }
-  //   if (newPassword !== confirmPassword) {
-  //     Alert.alert(
-  //       "Passwords don't match",
-  //       "Please make sure both passwords are the same."
-  //     );
-  //     return;
-  //   }
-  //   try {
-  //     setLoading(true);
-  //     const cleanEmail = email.trim().toLowerCase();
-  //     await resetPassword(cleanEmail, code.trim(), newPassword);
-  //     Alert.alert(
-  //       "Password Reset",
-  //       "Your password has been updated. Please log in.",
-  //       [
-  //         {
-  //           text: "OK",
-  //           onPress: () =>
-  //             navigation.reset({
-  //               index: 0,
-  //               routes: [
-  //                 {
-  //                   name: "Login",
-  //                   params: {
-  //                     prefillEmail: cleanEmail,
-  //                     prefillPassword: newPassword,
-  //                   },
-  //                 },
-  //               ],
-  //             }),
-  //         },
-  //       ]
-  //     );
-  //   } catch (e) {
-  //     const message = e instanceof Error ? e.message : "Something went wrong";
-  //     Alert.alert("Reset Failed", message);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-
-
-  //new update 1 oct 2026
-    const handleContinue = async (): Promise<void> => {
+  const handleContinue = (): void => {
     if (!email.trim()) {
-      showError("Email required", "Please enter the email on your account.");
+      Alert.alert("Email required", "Please enter the email on your account.");
       return;
     }
-    try {
-      setLoading(true);
-      const { devCode } = await requestPasswordReset(email.trim().toLowerCase());
-      setStep(2);
-      if (devCode) {
-        setCode(devCode);
-        showInfo("Reset code (dev only)", `Your code is ${devCode}`);
-      } else {
-        showSuccess("Check your email", "We sent a reset code to that address.");
-      }
-    } catch (e) {
-      const message = e instanceof Error ? e.message : "Something went wrong";
-      showError("Couldn't send code", message);
-    } finally {
-      setLoading(false);
-    }
+    setStep(2);
   };
 
   const handleReset = async (): Promise<void> => {
-    if (!code.trim() || !newPassword || !confirmPassword) {
-      showError("Missing info", "Please fill in the code and both password fields.");
+    if (!newPassword || !confirmPassword) {
+      Alert.alert("Missing info", "Please fill in both password fields.");
       return;
     }
     if (newPassword !== confirmPassword) {
-      showError("Passwords don't match", "Please make sure both passwords are the same.");
+      Alert.alert(
+        "Passwords don't match",
+        "Please make sure both passwords are the same."
+      );
       return;
     }
     try {
       setLoading(true);
       const cleanEmail = email.trim().toLowerCase();
-      await resetPassword(cleanEmail, code.trim(), newPassword);
-      showSuccess("Password Reset", "Your password has been updated. Please log in.");
-      navigation.reset({
-        index: 0,
-        routes: [
+      await resetPassword(cleanEmail, newPassword);
+      Alert.alert(
+        "Password Reset",
+        "Your password has been updated. Please log in.",
+        [
           {
-            name: "Login",
-            params: { prefillEmail: cleanEmail, prefillPassword: newPassword },
+            text: "OK",
+            onPress: () =>
+              navigation.navigate("Login", {
+                prefillEmail: cleanEmail,
+                prefillPassword: newPassword,
+              }),
           },
-        ],
-      });
+        ]
+      );
     } catch (e) {
       const message = e instanceof Error ? e.message : "Something went wrong";
-      showError("Reset Failed", message);
+      Alert.alert("Reset Failed", message);
     } finally {
       setLoading(false);
     }
@@ -210,37 +119,15 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
               </View>
 
               <TouchableOpacity
-                style={[styles.button, loading && styles.buttonDisabled]}
+                style={styles.button}
                 onPress={handleContinue}
-                disabled={loading}
                 activeOpacity={0.85}
               >
-                <Text style={styles.buttonText}>
-                  {loading ? "Sending..." : "Continue"}
-                </Text>
+                <Text style={styles.buttonText}>Continue</Text>
               </TouchableOpacity>
             </>
           ) : (
             <>
-              <Text style={styles.fieldLabel}>Reset Code</Text>
-              <View style={styles.inputWrap}>
-                <Ionicons
-                  name="keypad-outline"
-                  size={20}
-                  color="#64748B"
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={styles.input}
-                  placeholder="6-digit code"
-                  placeholderTextColor={PLACEHOLDER_COLOR}
-                  keyboardType="number-pad"
-                  maxLength={6}
-                  value={code}
-                  onChangeText={setCode}
-                />
-              </View>
-
               <Text style={styles.fieldLabel}>New Password</Text>
               <View style={styles.inputWrap}>
                 <Ionicons
@@ -295,16 +182,6 @@ export default function ForgotPasswordScreen({ navigation }: Props) {
               >
                 <Text style={styles.buttonText}>
                   {loading ? "Updating..." : "Reset Password"}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={() => setStep(1)}
-                disabled={loading}
-                style={styles.resendLink}
-              >
-                <Text style={styles.resendLinkText}>
-                  Wrong email or code expired? Go back
                 </Text>
               </TouchableOpacity>
             </>
@@ -414,6 +291,4 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   secondaryButtonText: { color: ACCENT, fontWeight: "700", fontSize: 15 },
-  resendLink: { alignItems: "center", marginTop: 14 },
-  resendLinkText: { color: "#64748B", fontSize: 12.5, fontWeight: "600" },
 });

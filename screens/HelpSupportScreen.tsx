@@ -80,7 +80,7 @@ export default function HelpSupportScreen({ navigation }: Props) {
   ];
 
   return (
-    <SafeAreaView style={[styles.safeArea, { paddingTop: 30 }]}>
+    <SafeAreaView style={styles.safeArea}>
       <ScreenHeader title="Help & Support" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.sectionBox}>

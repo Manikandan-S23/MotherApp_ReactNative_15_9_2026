@@ -29,7 +29,32 @@ interface SupportUpdate {
   time: string;
 }
 
-
+const SUPPORT_UPDATES: SupportUpdate[] = [
+  {
+    icon: "chatbubble-outline",
+    iconBg: "#EFF6FF",
+    iconColor: "#2563EB",
+    title: "Support Request Received",
+    message: "Your support request has been received. We'll get back to you soon.",
+    time: "Yesterday",
+  },
+  {
+    icon: "alert-circle-outline",
+    iconBg: "#FFF7ED",
+    iconColor: "#F59E0B",
+    title: "Support Ticket Updated",
+    message: "Your support ticket has been updated. Our team is reviewing your case.",
+    time: "Yesterday",
+  },
+  {
+    icon: "checkmark-circle-outline",
+    iconBg: "#ECFDF5",
+    iconColor: "#16A34A",
+    title: "Issue Resolved",
+    message: "Your issue has been resolved. Let us know if you need anything else.",
+    time: "2 days ago",
+  },
+];
 
 export default function NotificationsScreen({ navigation }: Props) {
   const [toggles, setToggles] = useState<Record<string, boolean>>({
@@ -44,8 +69,7 @@ export default function NotificationsScreen({ navigation }: Props) {
   };
 
   return (
-    // <SafeAreaView style={styles.safeArea} >
-    <SafeAreaView style={[styles.safeArea, { paddingTop: 30 }]}>
+    <SafeAreaView style={styles.safeArea}>
       <ScreenHeader title="Notifications" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.sectionLabel}>NOTIFICATION SETTINGS</Text>
@@ -69,6 +93,21 @@ export default function NotificationsScreen({ navigation }: Props) {
           ))}
         </View>
 
+        <Text style={styles.sectionLabel}>SUPPORT UPDATES</Text>
+        {SUPPORT_UPDATES.map((update, index) => (
+          <View key={index} style={styles.updateCard}>
+            <View style={[styles.updateIconBox, { backgroundColor: update.iconBg }]}>
+              <Ionicons name={update.icon} size={18} color={update.iconColor} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={styles.updateHeaderRow}>
+                <Text style={styles.updateTitle}>{update.title}</Text>
+                <Text style={styles.updateTime}>{update.time}</Text>
+              </View>
+              <Text style={styles.updateMessage}>{update.message}</Text>
+            </View>
+          </View>
+        ))}
       </ScrollView>
     </SafeAreaView>
   );

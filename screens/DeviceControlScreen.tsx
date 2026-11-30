@@ -4,7 +4,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import LedControl from "../components/LedControl";
 import FanControl from "../components/FanControl";
-import FaceLockControl from "../components/FaceLockControl";
 import { Device, RootStackParamList } from "../types";
 
 type Props = NativeStackScreenProps<RootStackParamList, "DeviceControl">;
@@ -67,17 +66,6 @@ export default function DeviceControlScreen({ route, navigation }: Props) {
             onSpeedChange={changeSpeed}
           />
         );
-      case "FACE_LOCK":
-        // `toggleLed` is really just "set isOn + persist status" - the same
-        // thing a lock's unlocked/locked state needs, so it's reused here
-        // rather than duplicating that logic under a new name.
-        return (
-          <FaceLockControl
-            deviceId={device.id}
-            isOn={isOn}
-            onToggle={toggleLed}
-          />
-        );
       default:
         return (
           <View style={styles.unknownCard}>
@@ -94,7 +82,7 @@ export default function DeviceControlScreen({ route, navigation }: Props) {
   return (
     <ScrollView
       style={styles.container}
-      contentContainerStyle={{ padding: 20 }}
+      contentContainerStyle={{ padding: 40 }}
     >
       <View style={styles.headerRow}>
         <Text style={styles.deviceName}>{device.name}</Text>
